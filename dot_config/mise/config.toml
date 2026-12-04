@@ -21,6 +21,8 @@ usage = "latest"
 gh = "latest"
 "npm:playwright" = "latest"
 "pipx:claude-real-video" = "latest"
+"pypi:markitdown-mcp" = { version = "latest", prerelease = true, python = "3.13" }
+"pypi:oraios/serena" = { version = "latest", python = "3.13" }
 yt-dlp = { version = "latest", rename_exe = "yt-dlp" }
 "github:RivoLink/leaf" = "latest"
 "github:jonhadfield/sn-cli" = "latest"
