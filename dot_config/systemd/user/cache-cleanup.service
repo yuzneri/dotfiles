@@ -1,0 +1,14 @@
+[Unit]
+Description=Prune regenerable caches
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+# 実行中の uvx はキャッシュのロックを握り続けるため、prune は取れるまで待つ。
+# 既定の 300 秒待たずに諦め、次の週に回す。--force は実行中の uvx 環境を消すので使わない。
+Environment=UV_LOCK_TIMEOUT=60
+ExecStart=-%h/.local/share/mise/shims/uv cache prune
+ExecStart=-/usr/bin/docker builder prune -f --filter until=168h
+ExecStart=-/usr/bin/docker image prune -f
+ExecStart=-%h/.local/bin/prune-vscode-servers

@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# VS Code Server の旧版を、最後に使った版と実行中の版を残して削除する。
+#
+# VS Code の CLI も cli/servers を直近 5 版（1 版 約 640MB）まで自動で間引くが、
+# それでは約 3.2GB 残るため、最新以外を消す。
+# lru.json は書き換えない。CLI は実体のないエントリを読み飛ばし、必要なら版を取り直す。
+set -euo pipefail
+shopt -s nullglob
+
+servers_dir="${HOME}/.vscode-server/cli/servers"
+lru_file="${servers_dir}/lru.json"
+[[ -f "$lru_file" ]] || exit 0
+
+newest=$(jq -r '.[0] // empty' "$lru_file")
+# 最後に使った版が特定できないときは、どれを残すべきか分からないので何も消さない。
+[[ -n "$newest" && -d "${servers_dir}/${newest}" ]] || exit 0
+
+for dir in "$servers_dir"/Stable-*/; do
+  name=$(basename "$dir")
+  [[ "$name" == "$newest" ]] && continue
+  pgrep -f -- "$dir" >/dev/null && continue
+  rm -rf -- "$dir"
+  echo "removed ${name}"
+done
